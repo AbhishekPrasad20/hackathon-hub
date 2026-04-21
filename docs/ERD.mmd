@@ -1,0 +1,67 @@
+erDiagram
+    USERS ||--o{ CATEGORIES : owns
+    USERS ||--o{ TRANSACTIONS : records
+    CATEGORIES ||--o{ TRANSACTIONS : classifies
+    TRANSACTIONS ||--|| SUBSCRIPTIONS : subtype_of
+    SUBSCRIPTIONS ||--o{ PENDING_ACTIONS : queues
+    USERS ||--o{ AUDIT_LOG : actor
+
+    USERS {
+      uuid id PK
+      text email UK
+      text full_name
+      timestamptz created_at
+    }
+
+    CATEGORIES {
+      bigint id PK
+      uuid user_id FK
+      text name
+      text category_type
+      timestamptz created_at
+    }
+
+    TRANSACTIONS {
+      uuid id PK
+      uuid user_id FK
+      bigint category_id FK
+      text txn_type
+      numeric amount
+      char3 currency
+      timestamptz txn_date
+      text note
+      timestamptz created_at
+    }
+
+    SUBSCRIPTIONS {
+      uuid transaction_id PK,FK
+      text provider_name
+      text plan_name
+      text status
+      date trial_end_date
+      date next_billing_date
+      boolean auto_kill
+      text billing_cycle
+      timestamptz updated_at
+    }
+
+    PENDING_ACTIONS {
+      bigint id PK
+      uuid subscription_id FK
+      text action_type
+      text reason
+      text status
+      timestamptz scheduled_for
+      timestamptz created_at
+    }
+
+    AUDIT_LOG {
+      bigint id PK
+      uuid actor_user_id FK
+      text entity_name
+      text entity_id
+      text action
+      jsonb before_state
+      jsonb after_state
+      timestamptz created_at
+    }
