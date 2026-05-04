@@ -1,5 +1,6 @@
 import { FC } from 'react';
 import { Category } from '../types';
+import { Paper, Typography, TextField, Button, Box, Select, MenuItem, FormControl, InputLabel, Grid } from '@mui/material';
 
 interface Props {
   loading: boolean;
@@ -20,36 +21,68 @@ export const TransactionForm: FC<Props> = ({
   txnDate, setTxnDate, txnNote, setTxnNote, createTransaction
 }) => {
   return (
-    <article className="card glass">
-      <h2>Add One-Time Transaction</h2>
-      <div className="form-grid">
-        <div className="field-row">
-          <label>Category</label>
-          <select value={txnCategoryId} onChange={(e) => setTxnCategoryId(e.target.value)}>
-            <option value="">Select category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name} ({category.category_type})
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field-row">
-          <label>Amount (INR)</label>
-          <input value={txnAmount} onChange={(e) => setTxnAmount(e.target.value)} type="number" min="1" step="0.01" />
-        </div>
-        <div className="field-row">
-          <label>Transaction Date (optional)</label>
-          <input value={txnDate} onChange={(e) => setTxnDate(e.target.value)} type="datetime-local" />
-        </div>
-        <div className="field-row">
-          <label>Note (optional)</label>
-          <input value={txnNote} onChange={(e) => setTxnNote(e.target.value)} />
-        </div>
-        <div className="actions">
-          <button disabled={loading} onClick={createTransaction}>Save Transaction</button>
-        </div>
-      </div>
-    </article>
+    <Paper elevation={3} sx={{ p: 2 }}>
+      <Typography variant="h5" component="h2" gutterBottom>
+        Add One-Time Transaction
+      </Typography>
+      <Box component="form" noValidate autoComplete="off">
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <FormControl fullWidth>
+              <InputLabel>Category</InputLabel>
+              <Select
+                value={txnCategoryId}
+                label="Category"
+                onChange={(e) => setTxnCategoryId(e.target.value)}
+              >
+                <MenuItem value="">
+                  <em>Select category</em>
+                </MenuItem>
+                {categories.map((category) => (
+                  <MenuItem key={category.id} value={String(category.id)}>
+                    {category.name} ({category.category_type})
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Amount (INR)"
+              value={txnAmount}
+              onChange={(e) => setTxnAmount(e.target.value)}
+              type="number"
+              inputProps={{ min: "1", step: "0.01" }}
+              variant="outlined"
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Transaction Date (optional)"
+              value={txnDate}
+              onChange={(e) => setTxnDate(e.target.value)}
+              type="datetime-local"
+              InputLabelProps={{ shrink: true }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <TextField
+              fullWidth
+              label="Note (optional)"
+              value={txnNote}
+              onChange={(e) => setTxnNote(e.target.value)}
+              variant="outlined"
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <Button variant="contained" disabled={loading} onClick={createTransaction}>
+              Save Transaction
+            </Button>
+          </Grid>
+        </Grid>
+      </Box>
+    </Paper>
   );
 };

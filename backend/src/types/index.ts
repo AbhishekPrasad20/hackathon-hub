@@ -14,7 +14,7 @@ export interface Category {
 }
 
 export interface Transaction {
-  id: number;
+  id: string;
   user_id: string;
   category_id: number;
   txn_type: 'ONE_TIME' | 'SUBSCRIPTION';
@@ -26,7 +26,7 @@ export interface Transaction {
 }
 
 export interface Subscription {
-  transaction_id: number;
+  transaction_id: string;
   provider_name: string;
   plan_name: string;
   status: 'TRIAL' | 'ACTIVE' | 'PAUSED' | 'CANCELLED';

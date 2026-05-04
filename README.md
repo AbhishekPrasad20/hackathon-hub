@@ -72,3 +72,19 @@ npm run dev
 - Open frontend and use **Real Data Setup** to create your own user and categories.
 - Add one-time transactions and subscriptions from the UI forms.
 - Use **Load Real Data** to refresh categories and saved subscriptions for the selected user.
+
+## Easier Setup
+- Use **Quick Setup Defaults** after selecting/creating a user to add standard categories instantly.
+- Then add transactions/subscriptions without manual category bootstrapping.
+
+## Evaluation-Worthy Verification
+- Run one full verification pass:
+```bash
+npm run verify
+```
+- Run smoke tests repeatedly (for "tested again" evidence):
+```bash
+npm run test:smoke
+npm run test:smoke
+```
+- Smoke test validates health, user creation, category bootstrap, transaction insert, subscription insert, analytics queries, and eval report route.

@@ -1,5 +1,9 @@
 import { FC } from 'react';
 import { Category, Subscription } from '../types';
+import {
+  Paper, Typography, TextField, Button, Box, Select, MenuItem, FormControl, InputLabel, Grid,
+  Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Checkbox, FormControlLabel
+} from '@mui/material';
 
 const money = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -37,122 +41,116 @@ export const SubscriptionManager: FC<Props> = ({
   subscriptionId, setSubscriptionId, status, setStatus, updateSubscriptionStatus
 }) => {
   return (
-    <>
-      <article className="card glass">
-        <h2>Add Subscription</h2>
-        <div className="form-grid">
-          <div className="field-row">
-            <label>Category</label>
-            <select value={subCategoryId} onChange={(e) => setSubCategoryId(e.target.value)}>
-              <option value="">Select category</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name} ({category.category_type})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="field-row">
-            <label>Amount (INR)</label>
-            <input value={subAmount} onChange={(e) => setSubAmount(e.target.value)} type="number" min="1" step="0.01" />
-          </div>
-          <div className="field-row">
-            <label>Provider Name</label>
-            <input value={subProviderName} onChange={(e) => setSubProviderName(e.target.value)} />
-          </div>
-          <div className="field-row">
-            <label>Plan Name</label>
-            <input value={subPlanName} onChange={(e) => setSubPlanName(e.target.value)} />
-          </div>
-          <div className="field-row">
-            <label>Status</label>
-            <select value={subStatus} onChange={(e) => setSubStatus(e.target.value)}>
-              <option value="TRIAL">TRIAL</option>
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="PAUSED">PAUSED</option>
-              <option value="CANCELLED">CANCELLED</option>
-            </select>
-          </div>
-          <div className="field-row">
-            <label>Trial End Date</label>
-            <input value={subTrialEndDate} onChange={(e) => setSubTrialEndDate(e.target.value)} type="date" />
-          </div>
-          <div className="field-row">
-            <label>Next Billing Date</label>
-            <input value={subNextBillingDate} onChange={(e) => setSubNextBillingDate(e.target.value)} type="date" />
-          </div>
-          <div className="field-row">
-            <label>Billing Cycle</label>
-            <select value={subBillingCycle} onChange={(e) => setSubBillingCycle(e.target.value)}>
-              <option value="MONTHLY">MONTHLY</option>
-              <option value="YEARLY">YEARLY</option>
-            </select>
-          </div>
-          <div className="field-row">
-            <label>Auto Kill</label>
-            <select value={subAutoKill ? 'TRUE' : 'FALSE'} onChange={(e) => setSubAutoKill(e.target.value === 'TRUE')}>
-              <option value="TRUE">TRUE</option>
-              <option value="FALSE">FALSE</option>
-            </select>
-          </div>
-          <div className="actions">
-            <button disabled={loading} onClick={createSubscription}>Save Subscription</button>
-          </div>
-        </div>
-      </article>
-
-      <article className="card glass">
-        <h2>Manual Status Override</h2>
-        <div className="field-row">
-          <label>Subscription Transaction UUID</label>
-          <input value={subscriptionId} onChange={(e) => setSubscriptionId(e.target.value)} />
-        </div>
-        <div className="field-row">
-          <label>Status</label>
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="TRIAL">TRIAL</option>
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="PAUSED">PAUSED</option>
-            <option value="CANCELLED">CANCELLED</option>
-          </select>
-        </div>
-        <div className="actions">
-          <button disabled={loading} onClick={updateSubscriptionStatus}>Update</button>
-        </div>
-      </article>
-
-      <section className="card glass">
-        <h2>Saved Subscriptions</h2>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Transaction ID</th>
-                <th>Provider</th>
-                <th>Plan</th>
-                <th>Status</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {subscriptions.map((sub) => (
-                <tr key={sub.transaction_id}>
-                  <td>{sub.transaction_id}</td>
-                  <td>{sub.provider_name}</td>
-                  <td>{sub.plan_name}</td>
-                  <td>{sub.status}</td>
-                  <td>{money.format(Number(sub.amount || 0))}</td>
-                </tr>
-              ))}
-              {subscriptions.length === 0 && (
-                <tr>
-                  <td colSpan={5}>No subscriptions saved yet.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </>
+    <Grid container spacing={2}>
+      <Grid item xs={12} md={6}>
+        <Paper elevation={3} sx={{ p: 2, height: '100%' }}>
+          <Typography variant="h5" component="h2" gutterBottom>
+            Add Subscription
+          </Typography>
+          <Box component="form" noValidate autoComplete="off">
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <FormControl fullWidth>
+                  <InputLabel>Category</InputLabel>
+                  <Select value={subCategoryId} label="Category" onChange={(e) => setSubCategoryId(e.target.value)}>
+                    <MenuItem value=""><em>Select category</em></MenuItem>
+                    {categories.map((category) => (
+                      <MenuItem key={category.id} value={String(category.id)}>{category.name} ({category.category_type})</MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Amount (INR)" value={subAmount} onChange={(e) => setSubAmount(e.target.value)} type="number" /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Provider Name" value={subProviderName} onChange={(e) => setSubProviderName(e.target.value)} /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Plan Name" value={subPlanName} onChange={(e) => setSubPlanName(e.target.value)} /></Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth>
+                  <InputLabel>Status</InputLabel>
+                  <Select value={subStatus} label="Status" onChange={(e) => setSubStatus(e.target.value)}>
+                    <MenuItem value="TRIAL">TRIAL</MenuItem>
+                    <MenuItem value="ACTIVE">ACTIVE</MenuItem>
+                    <MenuItem value="PAUSED">PAUSED</MenuItem>
+                    <MenuItem value="CANCELLED">CANCELLED</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Trial End Date" value={subTrialEndDate} onChange={(e) => setSubTrialEndDate(e.target.value)} type="date" InputLabelProps={{ shrink: true }} /></Grid>
+              <Grid item xs={12} sm={6}><TextField fullWidth label="Next Billing Date" value={subNextBillingDate} onChange={(e) => setSubNextBillingDate(e.target.value)} type="date" InputLabelProps={{ shrink: true }} /></Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth>
+                  <InputLabel>Billing Cycle</InputLabel>
+                  <Select value={subBillingCycle} label="Billing Cycle" onChange={(e) => setSubBillingCycle(e.target.value)}>
+                    <MenuItem value="MONTHLY">MONTHLY</MenuItem>
+                    <MenuItem value="YEARLY">YEARLY</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControlLabel control={<Checkbox checked={subAutoKill} onChange={(e) => setSubAutoKill(e.target.checked)} />} label="Auto Kill" />
+              </Grid>
+              <Grid item xs={12}>
+                <Button variant="contained" disabled={loading} onClick={createSubscription}>Save Subscription</Button>
+              </Grid>
+            </Grid>
+          </Box>
+        </Paper>
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <Grid container direction="column" spacing={2}>
+          <Grid item>
+            <Paper elevation={3} sx={{ p: 2 }}>
+              <Typography variant="h6" component="h3" gutterBottom>Manual Status Override</Typography>
+              <Grid container spacing={2}>
+                <Grid item xs={12}><TextField fullWidth label="Subscription Transaction UUID" value={subscriptionId} onChange={(e) => setSubscriptionId(e.target.value)} /></Grid>
+                <Grid item xs={12}>
+                  <FormControl fullWidth>
+                    <InputLabel>Status</InputLabel>
+                    <Select value={status} label="Status" onChange={(e) => setStatus(e.target.value)}>
+                      <MenuItem value="TRIAL">TRIAL</MenuItem>
+                      <MenuItem value="ACTIVE">ACTIVE</MenuItem>
+                      <MenuItem value="PAUSED">PAUSED</MenuItem>
+                      <MenuItem value="CANCELLED">CANCELLED</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12}><Button variant="contained" disabled={loading} onClick={updateSubscriptionStatus}>Update</Button></Grid>
+              </Grid>
+            </Paper>
+          </Grid>
+          <Grid item>
+            <Paper elevation={3} sx={{ p: 2 }}>
+              <Typography variant="h6" component="h3" gutterBottom>Saved Subscriptions</Typography>
+              <TableContainer>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Provider</TableCell>
+                      <TableCell>Plan</TableCell>
+                      <TableCell>Status</TableCell>
+                      <TableCell align="right">Amount</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {subscriptions.map((sub) => (
+                      <TableRow key={sub.transaction_id} hover>
+                        <TableCell>{sub.provider_name}</TableCell>
+                        <TableCell>{sub.plan_name}</TableCell>
+                        <TableCell>{sub.status}</TableCell>
+                        <TableCell align="right">{money.format(Number(sub.amount || 0))}</TableCell>
+                      </TableRow>
+                    ))}
+                    {subscriptions.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={4}>No subscriptions saved yet.</TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Paper>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Grid>
   );
 };

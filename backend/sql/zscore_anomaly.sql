@@ -28,4 +28,3 @@ SELECT
     ELSE (amount - rolling_avg) / rolling_stddev
   END AS z_score
 FROM ordered_tx
-ORDER BY txn_date DESC

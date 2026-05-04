@@ -12,7 +12,9 @@
     "dev:backend": "npm run dev --workspace backend",
     "dev:frontend": "npm run dev --workspace frontend",
     "migrate": "npm run migrate --workspace backend",
-    "build": "npm run build --workspace frontend"
+    "build": "npm run build --workspace frontend",
+    "test:smoke": "npm run smoke --workspace backend",
+    "verify": "npm run build && npm run test:smoke"
   },
   "keywords": [
     "dbms",
@@ -22,7 +24,12 @@
   ],
   "author": "",
   "license": "ISC",
+  "overrides": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
   "devDependencies": {
-    "concurrently": "^9.2.1"
-  }
+    "concurrently": "^8.2.2"
+  },
+  "dependencies": {}
 }

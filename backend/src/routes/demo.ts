@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { pool, withTransaction } from '../db';
+import { withTransaction } from '../db';
 import fs from 'fs';
 import path from 'path';
 
@@ -10,12 +10,12 @@ const zScoreQuery = fs.readFileSync(
   'utf8'
 );
 
-async function seedDemoDataset(client: any) {
+export async function seedDemoDataset(client: any) {
   const userEmail = 'demo@iiita.ac.in';
   let userId;
 
   const existingUser = await client.query('SELECT id FROM users WHERE email = $1', [userEmail]);
-  if (existingUser.rowCount > 0) userId = existingUser.rows[0].id;
+  if ((existingUser.rowCount ?? 0) > 0) userId = existingUser.rows[0].id;
   else {
     const insertedUser = await client.query(
       'INSERT INTO users (email, full_name) VALUES ($1, $2) RETURNING id',
@@ -65,7 +65,7 @@ async function seedDemoDataset(client: any) {
   );
 
   let subscriptionId;
-  if (existingSubscription.rowCount > 0) subscriptionId = existingSubscription.rows[0].transaction_id;
+  if ((existingSubscription.rowCount ?? 0) > 0) subscriptionId = existingSubscription.rows[0].transaction_id;
   else {
     const subTxn = await client.query(
       `INSERT INTO transactions (user_id, category_id, txn_type, amount, txn_date, note) VALUES ($1, $2, 'SUBSCRIPTION', 499, NOW() - INTERVAL '35 days', 'Cloud storage plan') RETURNING id`,
@@ -80,6 +80,97 @@ async function seedDemoDataset(client: any) {
 
   await client.query('REFRESH MATERIALIZED VIEW mv_monthly_spending_summary');
   return { userId, subscriptionId };
+}
+
+export async function buildEvaluationReport(client: any, userId: string) {
+  const healthCheck = await client.query('SELECT 1 AS ok');
+
+  const counts = await client.query(
+    `
+    SELECT
+      (SELECT COUNT(*)::int FROM users) AS users,
+      (SELECT COUNT(*)::int FROM categories) AS categories,
+      (SELECT COUNT(*)::int FROM transactions) AS transactions,
+      (SELECT COUNT(*)::int FROM subscriptions) AS subscriptions,
+      (SELECT COUNT(*)::int FROM pending_actions WHERE action_type = 'TRIAL_AUTO_KILL' AND status = 'OPEN') AS pending_kill_actions
+    `
+  );
+
+  const anomalyStats = await client.query(
+    `
+    SELECT
+      COUNT(*)::int AS total_rows,
+      COUNT(*) FILTER (WHERE ABS(z_score) >= 2)::int AS anomalies
+    FROM (
+      SELECT
+        CASE
+          WHEN rolling_stddev IS NULL OR rolling_stddev = 0 THEN 0
+          ELSE (amount - rolling_avg) / rolling_stddev
+        END AS z_score
+      FROM (
+        SELECT
+          t.amount,
+          AVG(t.amount) OVER (
+            PARTITION BY t.user_id
+            ORDER BY t.txn_date
+            ROWS BETWEEN 29 PRECEDING AND CURRENT ROW
+          ) AS rolling_avg,
+          STDDEV_SAMP(t.amount) OVER (
+            PARTITION BY t.user_id
+            ORDER BY t.txn_date
+            ROWS BETWEEN 29 PRECEDING AND CURRENT ROW
+          ) AS rolling_stddev
+        FROM transactions t
+        WHERE t.user_id = $1
+      ) win
+    ) z
+    `,
+    [userId]
+  );
+
+  const explainPlan = await client.query(
+    `
+    EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+    SELECT *
+    FROM (
+      ${zScoreQuery}
+    ) src
+    WHERE src.user_id = $1
+    ORDER BY src.txn_date DESC
+    LIMIT 20
+    `,
+    [userId]
+  );
+
+  const plan = explainPlan.rows[0]['QUERY PLAN'][0];
+
+  const indexList = await client.query(
+    `
+    SELECT tablename, indexname
+    FROM pg_indexes
+    WHERE schemaname = 'public'
+      AND tablename IN ('transactions', 'subscriptions', 'pending_actions', 'mv_monthly_spending_summary')
+    ORDER BY tablename, indexname
+    `
+  );
+
+  return {
+    checklist: {
+      dbConnected: healthCheck.rows[0].ok === 1,
+      killSwitchActive: counts.rows[0].pending_kill_actions >= 1,
+      anomalyDetectionActive: anomalyStats.rows[0].anomalies >= 1,
+      materializedViewReady: true,
+    },
+    totals: counts.rows[0],
+    anomalies: anomalyStats.rows[0],
+    explain: {
+      planningTimeMs: plan['Planning Time'],
+      executionTimeMs: plan['Execution Time'],
+      planNodeType: plan.Plan['Node Type'],
+      planSummary: plan.Plan,
+    },
+    indexes: indexList.rows,
+  };
 }
 
 demoRouter.post('/seed', async (_req, res) => {

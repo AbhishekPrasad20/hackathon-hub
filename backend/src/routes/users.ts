@@ -69,3 +69,46 @@ usersRouter.get('/:userId/reference-data', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+usersRouter.post('/:userId/bootstrap', async (req, res) => {
+  const { userId } = req.params;
+  const defaults: Array<[string, 'INCOME' | 'EXPENSE']> = [
+    ['Food', 'EXPENSE'],
+    ['Transport', 'EXPENSE'],
+    ['Rent', 'EXPENSE'],
+    ['Utilities', 'EXPENSE'],
+    ['Salary', 'INCOME'],
+  ];
+
+  try {
+    for (const [name, categoryType] of defaults) {
+      await pool.query(
+        `
+        INSERT INTO categories (user_id, name, category_type)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (user_id, name, category_type)
+        DO NOTHING
+        `,
+        [userId, name, categoryType]
+      );
+    }
+
+    const categories = await pool.query(
+      `
+      SELECT id, name, category_type
+      FROM categories
+      WHERE user_id = $1
+      ORDER BY category_type, name
+      `,
+      [userId]
+    );
+
+    res.json({
+      ok: true,
+      addedDefaults: defaults.length,
+      categories: categories.rows,
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
